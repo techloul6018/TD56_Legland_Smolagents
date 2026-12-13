@@ -36,6 +36,7 @@ Durée totale : environ 10 min pour la partie 1 (hors lecture), 1 h 30 à 3 h po
 | Version Python | `3.12...` (≥ 3.8) |
 | `%pip install` | Installation silencieuse, environ 30 s |
 | Token | `Authenticated on Hugging Face as: <ton pseudo>`. S'il demande le token dans un champ, c'est que le secret n'est pas accessible (voir § 5). |
+| Choix du modèle | `openai/gpt-oss-120b is served by: [...]` (une dizaine de fournisseurs), puis `smolagents' default model, served by: nobody`. **Si la liste est vide, l'`assert` t'arrête avant de dépenser quoi que ce soit** : change `MODEL_ID`. |
 | **Step 6** – premier agent | **Step 1** : une *Thought* (« I need to find the capital of France… »), du code qui appelle `web_search(...)`, puis l'*Observation* (résultats Wikipedia, Britannica…). **Step 2** : `final_answer("Paris")`. Sous chaque step : durée et tokens entrée/sortie. |
 | `show_run(agent)` | Le même déroulé relu depuis la mémoire de l'agent, avec le total de tokens. Note-le : c'est l'argument « un agent coûte cher pour une question simple ». |
 | **Example 1** | 3 phrases sur Paul Bocuse, après 1 ou 2 recherches |
@@ -44,10 +45,10 @@ Durée totale : environ 10 min pour la partie 1 (hors lecture), 1 h 30 à 3 h po
 
 ## 4. Crédits d'inférence : à surveiller
 - Chaque *step* d'agent est un appel payant à *Inference Providers*. Un compte gratuit n'a qu'un **petit crédit mensuel**. Vérifie ton solde sur <https://huggingface.co/settings/billing>.
-- Le modèle par défaut (`Qwen3-Next-80B-A3B-Thinking`) est un modèle *thinking* : il produit beaucoup de tokens.
+- Le modèle utilisé (`openai/gpt-oss-120b`, réglé une seule fois dans `MODEL_ID`) est un modèle de raisonnement : il produit pas mal de tokens.
 - Pour économiser, exécute **chaque cellule d'agent une seule fois**. Si tu manques de crédit, priorise *Step 6* puis *Example 2* (le multi-agent), qui sont les plus intéressants.
 - Si le crédit est épuisé (`You have exceeded your monthly included credits`) :
-  - remplace `InferenceClientModel()` par un modèle non-thinking, par ex. `InferenceClientModel(model_id="Qwen/Qwen2.5-Coder-32B-Instruct")` ;
+  - mets dans `MODEL_ID` un modèle plus léger et servi (vérifie avec `live_providers("...")`), par ex. `meta-llama/Llama-3.3-70B-Instruct` ;
   - ou attends le mois suivant.
 
 ## 5. Dépannage
@@ -57,7 +58,7 @@ Durée totale : environ 10 min pour la partie 1 (hors lecture), 1 h 30 à 3 h po
 | Le notebook demande le token dans un champ | Secret absent, mal nommé ou sans « Accès au notebook » | Vérifie le nom exact `HF_TOKEN` et le bouton d'accès, ou colle le token dans le champ (il reste masqué) |
 | `401 Unauthorized` | Le token n'a pas la permission *Inference Providers* | Recrée un token en cochant la bonne case (§ 1) |
 | `402` / *exceeded your monthly included credits* | Plus de crédit | Voir § 4 |
-| *Model ... is not supported by any provider* | Le modèle choisi n'est servi par aucun fournisseur | Reviens à `InferenceClientModel()` (modèle par défaut) ou choisis un modèle dont la page HF affiche un widget *Inference Providers* |
+| `400 Bad request` … *The requested model '…' is not supported by any provider you have enabled* (`model_not_supported`) | **Ce n'est pas le token** (sinon ce serait une 401). Le routeur HF ne trouve aucun fournisseur qui sert ce modèle. C'est le cas du modèle par défaut de smolagents (`InferenceClientModel()` → `Qwen/Qwen3-Next-80B-A3B-Thinking`) et de ceux du PDF (`Qwen2.5-Coder-1.5B/32B-Instruct`), qui ne sont plus servis (vérifié le 13/12/2026). | Utilise un modèle servi via `MODEL_ID` (le notebook utilise `openai/gpt-oss-120b`) et vérifie-le avec `live_providers(...)`. Si la liste n'est pas vide mais que l'erreur persiste, active l'un des fournisseurs listés sur <https://huggingface.co/settings/inference-providers>. |
 | `No results found!` ou erreur de recherche | DuckDuckGo limite les requêtes automatiques | Relance un peu plus tard, ou `WebSearchTool(engine="bing")` |
 | *Reached max steps* | L'agent n'a pas conclu dans le nombre d'étapes prévu (fréquent avec les petits modèles) | Formule une tâche plus précise, augmente `max_steps`, ou prends un modèle plus gros |
 

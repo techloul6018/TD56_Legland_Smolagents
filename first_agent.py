@@ -7,9 +7,10 @@ Usage:
 """
 from smolagents import CodeAgent, WebSearchTool, InferenceClientModel
 
-# Initialize the model. By default, this will use Qwen/Qwen3-Next-80B-A3B-Thinking
-# through Hugging Face Inference Providers (authenticated with HF_TOKEN).
-model = InferenceClientModel()
+# Initialize the model, served through Hugging Face Inference Providers (authenticated with HF_TOKEN).
+# The PDF uses InferenceClientModel(), whose default model (Qwen/Qwen3-Next-80B-A3B-Thinking) is no longer
+# served by any provider ("model_not_supported" error): choose a model explicitly.
+model = InferenceClientModel(model_id="openai/gpt-oss-120b")
 
 # Create an agent with a web search tool
 agent = CodeAgent(tools=[WebSearchTool()], model=model, stream_outputs=True)
