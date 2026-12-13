@@ -10,7 +10,11 @@ from smolagents import CodeAgent, WebSearchTool, InferenceClientModel
 # Initialize the model, served through Hugging Face Inference Providers (authenticated with HF_TOKEN).
 # The PDF uses InferenceClientModel(), whose default model (Qwen/Qwen3-Next-80B-A3B-Thinking) is no longer
 # served by any provider ("model_not_supported" error): choose a model explicitly.
+# It is billed: without Inference Providers credits you get "402 Payment Required".
 model = InferenceClientModel(model_id="openai/gpt-oss-120b")
+# Free alternative on a machine with a GPU (e.g. Colab T4), the model runs locally:
+# from smolagents import TransformersModel
+# model = TransformersModel(model_id="Qwen/Qwen3-4B-Instruct-2507", device_map="auto", torch_dtype="float16")
 
 # Create an agent with a web search tool
 agent = CodeAgent(tools=[WebSearchTool()], model=model, stream_outputs=True)

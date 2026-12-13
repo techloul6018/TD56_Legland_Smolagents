@@ -8,5 +8,5 @@
 | `socialMediaAgent_colab.ipynb` | Optional part: corrected social media agent (runs on Colab, posting off by default) | [Open](https://colab.research.google.com/github/techloul6018/TD56_Legland_Smolagents/blob/main/socialMediaAgent_colab.ipynb) |
 | `socialMediaAgent.ipynb` | Original notebook of the optional part (does not run as is: see the corrected version) | – |
 
-**Before running:** add a Hugging Face token as a Colab secret named `HF_TOKEN` (🔑 panel, enable notebook access), or `export HF_TOKEN=...` locally.
-Each agent step uses Hugging Face Inference Providers credits: run each cell once.
+**Before running:** select a **T4 GPU** runtime (*Runtime → Change runtime type*) and add a Hugging Face token as a Colab secret named `HF_TOKEN` (🔑 panel, enable notebook access).
+By default (`BACKEND = "local"`) the model runs for free on Colab's GPU. `BACKEND = "hf"` uses Hugging Face Inference Providers, which need paid credits (otherwise error 402).
